@@ -1,0 +1,15 @@
+{
+  "appId": "com.jtube.music",
+  "appName": "JTube",
+  "webDir": "dist",
+  "backgroundColor": "#090b10",
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#090b10"
+  },
+  "server": {
+    "hostname": "localhost",
+    "androidScheme": "https",
+    "cleartext": false
+  }
+}

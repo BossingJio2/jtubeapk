@@ -1,0 +1,17 @@
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, copyFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { resolve } from 'node:path';
+process.chdir(fileURLToPath(new URL('../', import.meta.url)));
+const sdk = process.env.ANDROID_HOME || process.env.ANDROID_SDK_ROOT;
+if (!sdk && !existsSync('android/local.properties')) throw new Error('Set ANDROID_HOME to your Android SDK directory first.');
+const prep = spawnSync(process.execPath, ['scripts/prepare-android.mjs'], { stdio: 'inherit' });
+if (prep.error || prep.status !== 0) process.exit(1);
+const win = process.platform === 'win32';
+const build = spawnSync(win ? 'cmd.exe' : 'bash', win ? ['/d', '/c', 'gradlew.bat', 'assembleDebug', '--no-daemon'] : ['./gradlew', 'assembleDebug', '--no-daemon'], { cwd: 'android', stdio: 'inherit' });
+if (build.error || build.status !== 0) process.exit(1);
+const apk = 'android/app/build/outputs/apk/debug/app-debug.apk';
+if (!existsSync(apk)) throw new Error('Gradle completed but expected APK was not found.');
+mkdirSync('apk', { recursive: true });
+copyFileSync(apk, 'apk/JTube.apk');
+console.log(`Installable debug APK: ${resolve('apk/JTube.apk')}`);
